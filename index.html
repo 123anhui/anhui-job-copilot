@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anhui Job Copilot</title><meta name="description" content="法务、合规、隐私与 AI 治理求职助手"><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="brand"><span class="mark">AZ</span><div><strong>Anhui Job Copilot</strong><small>Legal · Privacy · AI Governance</small></div></div><button class="quiet" id="reset">重置演示</button></header>
+<main><section class="hero"><div><span class="eyebrow">求职控制台 · 演示版</span><h1>先看清门槛，再决定投哪里。</h1><p>自动找岗、去重、拆解硬性条件，并为每个岗位锁定独立的英文简历与邮件版本。批准不等于投递。</p></div><div class="metric"><b>2</b><span>真实来源岗位</span><b>2</b><span>专用 PDF</span><b id="approvedCount">0</b><span>已批准</span></div></section>
+
+<section class="toolbar"><div class="tabs"><button class="active" data-filter="all">全部</button><button data-filter="legal">法务 / 合规</button><button data-filter="ai">法律 × AI</button></div><label class="search"><span>搜索</span><input id="search" placeholder="岗位、地点、要求"></label></section>
+
+<section class="notice"><strong>来源与边界</strong><span>岗位来自雇主 Lever 招聘页，信息核验日：2026-11-29。未明确写出的签证与工作许可均标“待核实”。原始 PDF 本轮未出现在工作区，演示材料仅使用已找到的 CV_Example_Compliance.pdf 中的真实经历，不新增事实。</span></section>
+
+<section id="jobs" class="jobs"></section>
+
+<section class="batch"><div><b>批量批准区</b><span id="selectedText">请选择岗位；每条批准记录会绑定当时的 PDF 和邮件版本。</span></div><button id="approveBtn" disabled>批准所选材料</button></section>
+
+<section class="ledger"><div class="section-title"><span>申请台账</span><small>浏览器本地保存 · 不会自动提交</small></div><div id="ledger"><p class="empty">还没有批准记录。</p></div></section>
+</main>
+
+<dialog id="modal"><form method="dialog"><h2>确认批量批准</h2><p>批准后，所选岗位会绑定当前 PDF 文件名和邮件版本。真实投递仍需你逐条触发。</p><div id="confirmList"></div><div class="modal-actions"><button value="cancel" class="quiet">返回检查</button><button id="confirm" value="default">确认批准</button></div></form></dialog>
+<script src="app.js"></script></body></html>
