@@ -48,6 +48,7 @@ const jobs=[
 ,{id:'hkust-management-ra-196217',cat:['hk-academic','policy','risk','eligible'],title:'Research Assistant I/II — Management',company:'HKUST',location:'香港 · 截止 2027-03-30',score:'商科研究可迁移 88%',source:'https://hkustcareers.hkust.edu.hk/join-us/current-opening/teaching-support',sourceName:'HKUST Careers',posted:'2026-12-01 核验',req:[['你的资格','已有本科学位且硕士在读，可提交申请','good'],['部门','Department of Management；Job ID 196217','good'],['具体门槛','研究主题和量化要求待核实','verify'],['工作许可','非港大雇主；须核对签证/NOL 是否覆盖','verify']],changes:['历史制度、组织治理和政策研究可向管理研究迁移','学历阶段可以投，方法要求决定实际竞争力','截止较晚，可先准备英文研究样本']}
 ];
 let selected=new Set(),approved=JSON.parse(localStorage.getItem('az-approved-v2')||'[]');
+if(!localStorage.getItem('az-remove-hkpc-v1')){approved=approved.filter(x=>x.id!=='hkpc-summer');localStorage.setItem('az-approved-v2',JSON.stringify(approved));localStorage.setItem('az-remove-hkpc-v1','1')}
 let applied=new Set([...jobs.filter(j=>j.applied).map(j=>j.id),...JSON.parse(localStorage.getItem('az-applied-v1')||'[]')]);
 const el=id=>document.getElementById(id);
 let quick='all';
