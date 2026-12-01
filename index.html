@@ -15,14 +15,14 @@
   <main id="top">
     <section class="hero">
       <span class="eyebrow">全球岗位库 · 核验更新 2026-12-01</span>
-      <h1>找到真正适合你、<br>也能合法申请的机会。</h1>
-      <p>先看岗位，再看工作许可。招聘页未写清的条件统一标为“待核实”。</p>
+      <h1>先确认你能不能做，<br>再决定值不值得投。</h1>
+      <p>每个岗位拆开核对工作许可、签证支持和硬性门槛；招聘页没有写清的，不替雇主做乐观推断。</p>
       <label class="search-main"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索岗位、公司、城市或方向"><kbd>/</kbd></label>
     </section>
     <section class="finder" aria-label="岗位筛选">
       <div class="finder-top">
         <div class="quick-filters" role="group" aria-label="常用筛选">
-          <button class="active" data-filter="all">全部机会</button><button data-filter="mainland">中国大陆</button><button data-filter="hongkong">香港</button><button data-filter="remote">远程</button><button data-filter="visa">签证机会</button>
+          <button class="active" data-filter="all">全部机会</button><button data-filter="mainland">中国大陆</button><button data-filter="hongkong">香港</button><button data-filter="remote">远程</button><button data-filter="visa">明确可能协助办工作许可</button><button data-filter="applied">已申请</button>
         </div>
         <button class="reset-link" id="resetFilters">重置筛选</button>
       </div>
@@ -31,7 +31,7 @@
         <div class="filter-grid">
           <label>职业方向<select id="fieldFilter"><option value="all">全部方向</option><option value="legal">法务与合规</option><option value="policy">政策与研究</option><option value="comms">传播与品牌</option><option value="translation">翻译与会展</option><option value="risk">风险与咨询</option><option value="ops">运营与项目</option><option value="tech">科技交叉</option></select></label>
           <label>重点城市<select id="cityFilter"><option value="all">所有城市</option><option value="shenzhen">深圳</option><option value="guangzhou">广州</option><option value="hongkong">香港</option><option value="remote">远程</option></select></label>
-          <label>资格风险<select id="riskFilter"><option value="all">全部状态</option><option value="clear">无明显许可障碍</option><option value="visa">可能提供签证</option><option value="verify">含待核实条件</option><option value="blocked">存在硬门槛</option></select></label>
+          <label>资格风险<select id="riskFilter"><option value="all">全部状态</option><option value="clear">未发现明显硬门槛</option><option value="visa">雇主明确写明可能协助办许可</option><option value="verify">关键信息仍待雇主确认</option><option value="blocked">目前存在硬门槛</option></select></label>
         </div>
       </details>
     </section>
