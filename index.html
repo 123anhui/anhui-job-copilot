@@ -22,14 +22,14 @@
     <section class="finder" aria-label="岗位筛选">
       <div class="finder-top">
         <div class="quick-filters" role="group" aria-label="常用筛选">
-          <button class="active" data-filter="all">全部机会</button><button data-filter="mainland">中国大陆</button><button data-filter="hongkong">香港</button><button data-filter="remote">远程</button><button data-filter="visa">明确可能协助办工作许可</button><button data-filter="applied">已申请</button>
+          <button class="active" data-filter="all">全部机会</button><button data-filter="hk-academic">香港 TA / RA</button><button data-filter="mainland">中国大陆</button><button data-filter="hongkong">香港其他</button><button data-filter="remote">远程</button><button data-filter="visa">明确可能协助办工作许可</button><button data-filter="applied">已申请</button>
         </div>
         <button class="reset-link" id="resetFilters">重置筛选</button>
       </div>
       <details class="more-filters">
         <summary>更多筛选 <span id="filterCount"></span></summary>
         <div class="filter-grid">
-          <label>职业方向<select id="fieldFilter"><option value="all">全部方向</option><option value="legal">法务与合规</option><option value="policy">政策与研究</option><option value="comms">传播与品牌</option><option value="translation">翻译与会展</option><option value="risk">风险与咨询</option><option value="ops">运营与项目</option><option value="tech">科技交叉</option></select></label>
+          <label>职业方向<select id="fieldFilter"><option value="all">全部方向</option><option value="hk-academic">香港 TA / RA</option><option value="legal">法务与合规</option><option value="policy">政策与研究</option><option value="comms">传播与品牌</option><option value="translation">翻译与会展</option><option value="risk">风险与咨询</option><option value="ops">运营与项目</option><option value="tech">科技交叉</option></select></label>
           <label>重点城市<select id="cityFilter"><option value="all">所有城市</option><option value="shenzhen">深圳</option><option value="guangzhou">广州</option><option value="hongkong">香港</option><option value="remote">远程</option></select></label>
           <label>资格风险<select id="riskFilter"><option value="all">全部状态</option><option value="clear">未发现明显硬门槛</option><option value="visa">雇主明确写明可能协助办许可</option><option value="verify">关键信息仍待雇主确认</option><option value="blocked">目前存在硬门槛</option></select></label>
         </div>
@@ -47,6 +47,6 @@
     </section>
   </main>
   <dialog id="modal"><form method="dialog"><span class="eyebrow">批量操作</span><h2>加入候选清单</h2><p>这里只保存选择，不会向雇主提交。之后每个岗位会绑定自己的最终 PDF 和申请邮件。</p><div id="confirmList"></div><div class="modal-actions"><button value="cancel" class="secondary">返回检查</button><button id="confirm" value="default">确认入选</button></div></form></dialog>
-  <script src="app.js?v=20261201-3"></script>
+  <script src="app.js?v=20261201-4"></script>
 </body>
 </html>
