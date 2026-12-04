@@ -10,11 +10,11 @@
 <body>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="返回顶部"><span class="mark">AZ</span><span><strong>Anhui 求职雷达</strong><small>Global Opportunity Radar</small></span></a>
-    <nav><a href="#jobs">找岗位</a><a href="#shortlist">候选清单 <b id="approvedCount">0</b></a></nav>
+    <nav><a href="#sources">信息来源</a><a href="#jobs">找岗位</a><a href="#shortlist">候选清单 <b id="approvedCount">0</b></a></nav>
   </header>
   <main id="top">
     <section class="hero">
-      <span class="eyebrow">全球岗位库 · 核验更新 2026-12-01</span>
+      <span class="eyebrow">全球岗位库 · 核验更新 2026-12-04</span>
       <h1>先确认你能不能做，<br>再决定值不值得投。</h1>
       <p>每个岗位拆开核对工作许可、签证支持和硬性门槛；招聘页没有写清的，不替雇主做乐观推断。</p>
       <label class="search-main"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索岗位、公司、城市或方向"><kbd>/</kbd></label>
@@ -36,6 +36,16 @@
       </details>
     </section>
     <section class="identity-note"><span>你的申请基线</span><p>香港大学香港史硕士 · 2027 届 · 中国大陆可工作 · 香港雇佣资格以有效学生签证、逗留期限及 NOL 为准</p></section>
+    <section class="source-hub" id="sources">
+      <div class="section-title"><div><span>信息来源中心</span><small>名单用于发现，官网用于核验；公众号与招聘平台不能替代资格检查。</small></div></div>
+      <div class="source-grid">
+        <article><b>A · 最终核验与投递</b><h3>企业官网 / 官方公众号</h3><p>先从外企名单找到公司，再回官方 Careers 或认证公众号确认岗位、截止日期、工作地点和投递入口。</p><span>优先级最高 · 每次投递前复核</span></article>
+        <article><b>B · 国内岗位发现</b><h3>51job / 猎聘</h3><p>用于补充外企在华岗位和招聘方线索；同一职位回企业官网去重，无法找到官方印证时标“来源待核实”。</p><span><a href="https://www.51job.com/" target="_blank" rel="noopener">51job</a> · <a href="https://www.liepin.com/" target="_blank" rel="noopener">猎聘</a></span></article>
+        <article><b>B · 远程岗位发现</b><h3>Himalayas / BrightBeam</h3><p>只收录明确 Worldwide 或接受中国候选人的岗位；Remote 但限定美国、印度或特定时区的，不标为可投。</p><span><a href="https://himalayas.app/jobs/countries/china" target="_blank" rel="noopener">Himalayas 中国可投</a> · <a href="https://apply.brightbeam.io/" target="_blank" rel="noopener">BrightBeam</a></span></article>
+        <article><b>C · 公司池与主动发现</b><h3>外企名单 / 地图 / 校友线索</h3><p>建立深圳、广州、香港外企公司池，再查官网招聘页与公众号。地图适合发现本地企业，不直接证明其正在招聘。</p><span>禁止预付费 · 禁止仅凭自媒体投递</span></article>
+      </div>
+      <p class="source-note"><b>待确认：</b>你写的“petTI”没有检索到可确认的招聘平台。暂不加入来源库，避免把名称相近的网站当成同一平台。</p>
+    </section>
     <section id="jobs" class="opportunities">
       <div class="results-head"><div><strong><span id="resultCount">0</span> 个机会</strong><small id="resultHint">按匹配度与可申请性展示</small></div><label>排序<select id="sort"><option value="fit">优先推荐</option><option value="new">最近发布</option><option value="company">公司名称</option></select></label></div>
       <div id="jobList" class="jobs"></div>
@@ -47,6 +57,6 @@
     </section>
   </main>
   <dialog id="modal"><form method="dialog"><span class="eyebrow">批量操作</span><h2>加入候选清单</h2><p>这里只保存选择，不会向雇主提交。之后每个岗位会绑定自己的最终 PDF 和申请邮件。</p><div id="confirmList"></div><div class="modal-actions"><button value="cancel" class="secondary">返回检查</button><button id="confirm" value="default">确认入选</button></div></form></dialog>
-  <script src="app.js?v=20261201-6"></script>
+  <script src="app.js?v=20261204-1"></script>
 </body>
 </html>
