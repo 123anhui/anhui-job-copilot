@@ -68,7 +68,7 @@ const el=id=>document.getElementById(id);
 let quick='all';
 const scoreOf=j=>Number((j.score.match(/\d+/)||[0])[0]);
 const permitOf=j=>j.req.find(r=>/工作许可|签证/.test(r[0]))||j.req.find(r=>r[2]==='bad'||r[2]==='verify')||['资格','基础条件未发现明显障碍','good'];
-const matchesQuick=(j,f)=>{if(f==='closed')return j.cat.includes('closed');if(f==='applied')return applied.has(j.id);if(j.cat.includes('closed'))return false;if(f==='all')return true;return j.cat.includes(f)||(f==='hongkong'&&/香港|九龙/.test(j.location)&&!j.cat.includes('hk-academic'))||(f==='visa'&&j.cat.includes('visa'))};
+const matchesQuick=(j,f)=>{if(f==='closed')return j.cat.includes('closed');if(f==='applied')return applied.has(j.id);if(j.cat.includes('closed'))return false;if(f==='eligible')return j.cat.includes('eligible')&&!j.cat.includes('hk-academic');if(f==='all')return true;return j.cat.includes(f)||(f==='hongkong'&&/香港|九龙/.test(j.location)&&!j.cat.includes('hk-academic'))||(f==='visa'&&j.cat.includes('visa'))};
 const matchesRisk=(j,r)=>{const states=j.req.map(x=>x[2]);if(r==='all')return true;if(r==='clear')return !states.includes('bad')&&!states.includes('verify');if(r==='visa')return j.cat.includes('visa');if(r==='verify')return states.includes('verify');return states.includes('bad')};
 function render(){
   const q=el('search').value.trim().toLowerCase(),field=el('fieldFilter').value,city=el('cityFilter').value,risk=el('riskFilter').value,sort=el('sort').value;
@@ -77,10 +77,10 @@ function render(){
   el('resultCount').textContent=shown.length;
   el('filterCount').textContent=[field,city,risk].filter(x=>x!=='all').length?`· ${[field,city,risk].filter(x=>x!=='all').length} 项已选`:'';
   el('resultHint').textContent=q?`正在搜索“${el('search').value}”`:'按匹配度与可申请性展示';
-  el('jobList').innerHTML=shown.map(j=>{const permit=permitOf(j),isApplied=applied.has(j.id);return `<article class="job ${isApplied?'is-applied':''}">
+  el('jobList').innerHTML=shown.map(j=>{const permit=permitOf(j),isApplied=applied.has(j.id),arrivalBlocked=j.cat.includes('hk-academic')&&!j.cat.includes('closed');return `<article class="job ${isApplied?'is-applied':''}">
     <div class="job-main"><input class="select" type="checkbox" aria-label="选择 ${j.title}" data-id="${j.id}" ${selected.has(j.id)?'checked':''}>
       <div><div class="company">${j.company}</div><h2>${j.title}</h2><div class="meta">${j.location} · ${j.sourceName} · ${j.posted}</div><p class="reason">${j.changes[0]}</p><div class="tags">${j.req.slice(0,3).map(r=>`<span class="tag ${r[2]}">${r[0]} · ${r[1]}</span>`).join('')}</div></div>
-      <div class="job-side">${isApplied?'<span class="applied-badge">已申请</span>':''}${j.cat.includes('eligible')?'<span class="eligible-badge">你可以投</span>':''}<span class="score">${j.score}</span><span class="permit ${permit[2]}">${permit[0]}：${permit[1]}</span></div>
+      <div class="job-side">${isApplied?'<span class="applied-badge">已申请</span>':''}${arrivalBlocked?'<span class="timing-badge">到岗时间不符</span>':j.cat.includes('eligible')?'<span class="eligible-badge">你可以投</span>':''}<span class="score">${j.score}</span><span class="permit ${permit[2]}">${permit[0]}：${permit[1]}</span></div>
     </div>
     <details class="job-details"><summary aria-label="展开 ${j.title} 完整要求"></summary><div class="details-grid"><div class="pane"><h3>资格与风险</h3>${j.req.map(r=>`<div class="req"><span>${r[0]}</span><span class="status ${r[2]}">${r[1]}</span></div>`).join('')}<div class="actions"><a href="${j.source}" target="_blank" rel="noopener">招聘原文</a>${j.pdf?`<a href="${j.pdf}" target="_blank">岗位专用 PDF</a>`:''}<button class="application-toggle ${isApplied?'done':''}" data-applied-id="${j.id}">${isApplied?'取消已申请标记':'标记为已申请'}</button></div></div><div class="pane"><h3>匹配判断</h3><ul class="bullets">${j.changes.map(x=>`<li>${x}</li>`).join('')}</ul><div class="req"><span>申请状态</span><span class="status ${isApplied?'good':'verify'}">${isApplied?'已提交申请':'尚无提交证据'}</span></div><div class="req"><span>材料状态</span><span class="status ${j.pdf?'good':'verify'}">${j.pdf?'材料已生成':'入选后定制'}</span></div></div></div></details>
   </article>`}).join('')||'<p class="empty">没有匹配结果。建议减少一个筛选条件。</p>';
