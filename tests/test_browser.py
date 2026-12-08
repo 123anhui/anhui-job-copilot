@@ -6,6 +6,8 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':1440,'height':1000})
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto('http://127.0.0.1:8765/',wait_until='networkidle')
+    assert 0 < page.locator('.job').count()<=25
+    page.locator('[data-filter=all]').click()
     assert page.locator('.job').count()==30
     page.fill('#cvEn','Reviewed commercial contracts during internship.\nConducted legal research.\nPython data analysis project.')
     page.fill('#cvZh','实习中审核合同。\n开展法律研究。\nPython数据分析项目。')

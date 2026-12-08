@@ -78,7 +78,7 @@ function mergeJobs(items,state){
 $('importJobs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const raw=JSON.parse(await f.text()),items=Array.isArray(raw)?raw:raw.jobs;if(!Array.isArray(items))throw Error('需要 JSON 数组或 jobs 数组');let added=mergeJobs(items,'imported');$('importResult').textContent='导入 '+added+' 条不重复岗位（本次会话有效）。无效记录及重复已跳过。';updateScores();syncStats()}catch(err){$('importResult').textContent='导入失败：'+err.message}e.target.value='';};
 async function loadFeed(){try{const r=await fetch('data/jobs.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();const n=mergeJobs(data.jobs||[]);const ok=(data.sources||[]).filter(s=>s.status==='ok').length,error=(data.sources||[]).filter(s=>s.status==='error').length;
   $('sourceState').textContent=data.generatedAt?'成功来源 '+ok+' / 失败 '+error:'尚未采集';
-  $('dataReport').textContent=(data.generatedAt?'快照生成：'+data.generatedAt+'；新增不重复 '+n+' 条；成功来源 '+ok+'，失败来源 '+error+'。':'自动采集尚未运行。')+' 30,000+ 为容量目标，非实际数据量。';
+  $('dataReport').textContent=(data.generatedAt?'快照生成：'+data.generatedAt+'；新增不重复 '+n+' 条；成功来源 '+ok+'，失败来源 '+error+'。':'自动采集尚未运行。')+' 自动采集只保留与目标方向匹配的入门岗位，资格仍需复核。';
   if(data.sources?.length){const d=document.createElement('details');const s=document.createElement('summary');s.textContent='查看来源状态';d.append(s);for(const item of data.sources){const p=document.createElement('p');p.className='muted';p.textContent=item.company+' · '+item.provider+' · '+item.status+' · '+item.count+' 条'+(item.message?' · '+item.message:'');d.append(p)}$('dataReport').after(d)}
   applySavedJD();syncStats();updateScores()
 }catch(e){$('sourceState').textContent='快照不可用';$('dataReport').textContent='自动岗位数据读取失败，保留已有岗位。'+e.message;syncStats();updateScores()}}

@@ -63,13 +63,21 @@ def normalize(b, j, now):
         jd = clean(j.get("descriptionPlain") or j.get("descriptionHtml")); jid = j.get("id") or url; date = j.get("publishedAt")
     if not (title and jid and url and urlparse(url).scheme == "https"): return None
     return {"id":f"{p}:{b['board']}:{jid}", "title":title, "company":b["company"],"location":location or "地点待核验","source":url,"sourceName":p,"board":b["board"],"provider":p,"posted":date or "发布日期未提供","fetchedAt":now,"jd":jd,"state":"listed"}
+FOCUS = re.compile(r"\b(?:legal|law|compliance|regulatory|privacy|data protection|data governance|ai governance|ai policy|technology policy|government affairs|public affairs|policy|research assistant|international affairs|risk advisory|due diligence|claims|trade compliance|intellectual property|contracts?)\b|法务|法律|涉外|合规|知识产权|政策|公共事务|政府事务|研究助理|风险咨询|尽职调查|合同", re.I)
+JUNIOR = re.compile(r"\b(?:intern(?:ship)?|trainee|graduate|entry.level|junior|research assistant|student|apprentice)\b|实习|校招|应届|培训生|研究助理|助理", re.I)
+SENIOR = re.compile(r"\b(?:senior|director|head of|manager|principal|lead counsel|vice president|vp)\b|高级|资深|总监|经理|负责人", re.I)
+def relevant(j):
+    title = j.get("title","")
+    return bool(FOCUS.search(title) and JUNIOR.search(title) and not SENIOR.search(title))
+
 def collect(boards, old):
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     result, statuses = [], []
     for b in boards:
         key = (b["provider"],b["board"])
         try:
-            records = [r for i in pull(b) if (r := normalize(b,i,now))]
+            all_records = [r for i in pull(b) if (r := normalize(b,i,now))]
+            records = [r for r in all_records if relevant(r)][:12]
             result.extend(records); statuses.append({"company":b["company"],"provider":key[0],"board":key[1],"status":"ok","count":len(records),"checkedAt":now})
         except Exception as e:
             retained = [dict(j,state="stale") for j in old if (j.get("provider"),j.get("board")) == key]
@@ -79,7 +87,7 @@ def collect(boards, old):
     for j in result:
         k = j["source"].split("?")[0].rstrip("/")
         if k not in unique or j["state"]=="listed": unique[k]=j
-    return {"generatedAt":now,"jobs":list(unique.values()),"sources":statuses}
+    return {"generatedAt":now,"jobs":sorted(unique.values(),key=lambda j:j["state"]!="listed")[:60],"sources":statuses}
 def main():
     a=argparse.ArgumentParser(); a.add_argument("--boards",type=Path,default=ROOT/"data/boards.json"); a.add_argument("--output",type=Path,default=ROOT/"data/jobs.json"); args=a.parse_args()
     old=json.loads(args.output.read_text())["jobs"] if args.output.exists() else []

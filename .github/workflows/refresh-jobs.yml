@@ -8,6 +8,7 @@ on:
       - 'app.js'
       - 'advisor.js'
       - 'workbench.js'
+      - 'priority.js'
       - 'styles.css'
       - 'data/**'
       - 'scripts/**'
@@ -38,7 +39,7 @@ jobs:
       - run: python scripts/collect_jobs.py
       - run: |
           mkdir -p _site/data
-          cp index.html app.js advisor.js workbench.js styles.css .nojekyll _site/
+          cp index.html app.js advisor.js priority.js workbench.js styles.css .nojekyll _site/
           cp -r assets _site/
           cp data/jobs.json _site/data/
       - uses: actions/upload-pages-artifact@v3
