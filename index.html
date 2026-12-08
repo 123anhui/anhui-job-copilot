@@ -10,19 +10,39 @@
 <body>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="返回顶部"><span class="mark">AZ</span><span><strong>Anhui 求职雷达</strong><small>Global Opportunity Radar</small></span></a>
-    <nav><a href="#sources">信息来源</a><a href="#jobs">找岗位</a><a href="#shortlist">候选清单 <b id="approvedCount">0</b></a></nav>
+    <nav><a href="#career">求职顾问</a><a href="#sources">信息来源</a><a href="#jobs">找岗位</a><a href="#shortlist">候选清单 <b id="approvedCount">0</b></a></nav>
   </header>
   <main id="top">
     <section class="hero">
-      <span class="eyebrow">全球岗位库 · 核验更新 2026-12-08</span>
-      <h1>先确认你能不能做，<br>再决定值不值得投。</h1>
+      <span class="eyebrow">全球求职工作台 · 岗位数据库</span>
+      <h1>找到适合你的工作，<br>再准备每一份申请。</h1>
       <p>每个岗位拆开核对工作许可、签证支持和硬性门槛；招聘页没有写清的，不替雇主做乐观推断。</p>
       <label class="search-main"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索岗位、公司、城市或方向"><kbd>/</kbd></label>
+    </section>
+    <section class="workspace" id="career">
+      <div class="section-title"><div><span>我的求职顾问</span><small>只分析你提供的真实文本；不编造经历、数字或资格。</small></div></div>
+      <div class="stats-grid"><article><span>原网站岗位</span><strong id="baseCount">—</strong><small>历史人工收录，仍需复核</small></article><article><span>自动采集在列</span><strong id="liveCount">—</strong><small id="sourceState">读取岗位快照</small></article><article><span>候选岗位</span><strong id="candidateCount">—</strong><small>本地申请进度</small></article></div>
+      <div class="work-card">
+        <div class="step-label">01 · 简历与优势</div><h2>先建立真实经历档案</h2>
+        <p class="muted">粘贴你的原始简历。中英文可以分别录入；仅在本浏览器分析，不上传到岗位采集服务。刷新后保留在本机的选项默认关闭。</p>
+        <div class="editor-grid"><label>中文简历<textarea id="cvZh" rows="8" placeholder="粘贴完整中文简历"></textarea></label><label>English CV<textarea id="cvEn" rows="8" placeholder="Paste your original English CV"></textarea></label></div>
+        <label class="check-label"><input type="checkbox" id="rememberCv"> 在当前浏览器记住简历（共享设备请勿勾选）</label>
+        <div class="work-actions"><button id="analyzeCv" class="primary">分析优势、推荐方向并重新评分</button><button id="clearCv" class="secondary">清除简历</button></div>
+        <div id="profileResults" aria-live="polite"></div>
+      </div>
+      <div class="work-card" id="jdStudio">
+        <div class="step-label">02 · 岗位匹配与材料</div><h2>定制岗位 JD</h2>
+        <label>目标岗位 JD<textarea id="jdText" rows="8" placeholder="粘贴岗位原文，或从岗位卡片载入可用 JD"></textarea></label>
+        <label>尚未写入简历的真实经历（选填，需自己确认）<textarea id="extraFacts" rows="3" placeholder="仅填写确实发生且可核实的经历，不确定的留空"></textarea></label>
+        <div class="work-actions"><button class="primary" id="matchJd">计算匹配分</button><button class="secondary" id="tailorCv">一键整理中英文简历</button></div>
+        <div id="matchResults" aria-live="polite"></div><div id="tailorResults"></div>
+      </div>
+      <div class="work-card"><div class="step-label">03 · 岗位数据</div><h2>自动采集与批量筛选</h2><p class="muted" id="dataReport">自动采集快照读取中。30,000+ 是容量目标，不是当前已获取的数量。</p><details><summary>导入已合法取得的岗位数据（JSON）</summary><p class="muted">支持数组或 jobs 字段；每条必须包含 title、company、location、source（HTTPS）、jd。导入岗位保留来源但不视为已核验。</p><input id="importJobs" type="file" accept=".json,application/json"><p id="importResult" class="muted"></p></details></div>
     </section>
     <section class="finder" aria-label="岗位筛选">
       <div class="finder-top">
         <div class="quick-filters" role="group" aria-label="常用筛选">
-          <button class="active" data-filter="all">当前开放</button><button data-filter="eligible">你可以投</button><button data-filter="hk-academic">香港 TA / RA</button><button data-filter="mainland">中国大陆</button><button data-filter="hongkong">香港其他</button><button data-filter="remote">远程</button><button data-filter="visa">明确可能协助办工作许可</button><button data-filter="applied">已申请</button><button data-filter="closed">已截止</button>
+          <button class="active" data-filter="all">岗位列表</button><button data-filter="eligible">原有可投标记</button><button data-filter="hk-academic">香港 TA / RA</button><button data-filter="mainland">中国大陆</button><button data-filter="hongkong">香港其他</button><button data-filter="remote">远程</button><button data-filter="visa">明确可能协助办工作许可</button><button data-filter="applied">已申请</button><button data-filter="closed">已截止</button>
         </div>
         <button class="reset-link" id="resetFilters">重置筛选</button>
       </div>
@@ -31,7 +51,7 @@
         <div class="filter-grid">
           <label>职业方向<select id="fieldFilter"><option value="all">全部方向</option><option value="hk-academic">香港 TA / RA</option><option value="legal">法务与合规</option><option value="policy">政策与研究</option><option value="comms">传播与品牌</option><option value="translation">翻译与会展</option><option value="risk">风险与咨询</option><option value="ops">运营与项目</option><option value="tech">科技交叉</option></select></label>
           <label>重点城市<select id="cityFilter"><option value="all">所有城市</option><option value="shenzhen">深圳</option><option value="guangzhou">广州</option><option value="hongkong">香港</option><option value="remote">远程</option></select></label>
-          <label>资格风险<select id="riskFilter"><option value="all">全部状态</option><option value="clear">未发现明显硬门槛</option><option value="visa">雇主明确写明可能协助办许可</option><option value="verify">关键信息仍待雇主确认</option><option value="blocked">目前存在硬门槛</option></select></label>
+          <label>最低匹配分<select id="minScore"><option value="-1">不限（含未评分）</option><option value="50">50 分以上</option><option value="70">70 分以上</option><option value="85">85 分以上</option></select></label><label>资格风险<select id="riskFilter"><option value="all">全部状态</option><option value="clear">未发现明显硬门槛</option><option value="visa">雇主明确写明可能协助办许可</option><option value="verify">关键信息仍待雇主确认</option><option value="blocked">目前存在硬门槛</option></select></label>
         </div>
       </details>
     </section>
@@ -48,7 +68,7 @@
     </section>
     <section id="jobs" class="opportunities">
       <div class="results-head"><div><strong><span id="resultCount">0</span> 个机会</strong><small id="resultHint">按匹配度与可申请性展示</small></div><label>排序<select id="sort"><option value="fit">优先推荐</option><option value="new">最近发布</option><option value="company">公司名称</option></select></label></div>
-      <div id="jobList" class="jobs"></div>
+      <div id="jobList" class="jobs"></div><div id="pager" class="pager"></div>
     </section>
     <section class="batch" aria-live="polite"><div><b id="selectedCount">0</b><span id="selectedText">选择岗位后可批量加入候选清单</span></div><button id="approveBtn" disabled>加入候选清单</button></section>
     <section class="ledger" id="shortlist">
@@ -57,6 +77,8 @@
     </section>
   </main>
   <dialog id="modal"><form method="dialog"><span class="eyebrow">批量操作</span><h2>加入候选清单</h2><p>这里只保存选择，不会向雇主提交。之后每个岗位会绑定自己的最终 PDF 和申请邮件。</p><div id="confirmList"></div><div class="modal-actions"><button value="cancel" class="secondary">返回检查</button><button id="confirm" value="default">确认入选</button></div></form></dialog>
-  <script src="app.js?v=20261208-2"></script>
+  <script src="advisor.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+  <script src="workbench.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),A=require('../advisor.js');
+const cv='Reviewed commercial contracts during internship.\nConducted legal research.\nPython data analysis project.';
+const jd='Contract review, legal research, Python, AML';
+let a=A.analyze(cv,jd,'AML coursework');
+assert.equal(a.score,75);
+assert.equal(a.rows.find(x=>x.label==='反洗钱/KYC').status,'用户补充，待审阅');
+assert.equal(A.analyze('',jd).score,null);
+assert.equal(A.profile(cv).strengths.length,3);
+const t=A.tailor(cv,jd,'en');
+assert(t.draft.includes(cv));assert(!t.draft.includes('AML coursework'));
+for(const c of t.changes)assert(cv.includes(c.before));
+assert.equal(A.contains('email','ai'),false);
+console.log('PASS: evidence-only scoring, supplement, profile, tailoring and word boundaries');
