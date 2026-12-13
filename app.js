@@ -84,7 +84,7 @@ const jobs=[
 ,{id:'pata-ssr-intern-27',cat:['remote','policy','comms','eligible'],title:'Sustainability & Social Responsibility Internship 2027',company:'Pacific Asia Travel Association (PATA)',location:'全球远程 · Q1/Q2 2027 · 3 个月',score:'政策研究匹配 90%',source:'https://www.pata.org/internship',sourceName:'PATA 官网',posted:'2027 申请开放',req:[['地区','官网明确 Remote position only','good'],['职责','可持续旅游、CSR、桌面研究与数据收集','good'],['时间','Q1 或 Q2，全职 5 天/周','verify'],['薪酬','远程津贴未写明','verify']],changes:['适合从政策、企业责任和跨文化研究切入国际组织经验','全职时段固定，不能当作零散兼职','申请时应突出研究写作、英文和跨文化项目经历']}
 ,{id:'pata-events-intern-27',cat:['remote','events','ops','comms','eligible'],title:'Events Internship 2027',company:'Pacific Asia Travel Association (PATA)',location:'国外机构 · 中国可远程 · Q2 2027',score:'项目协调匹配 86%',source:'https://www.pata.org/internship',sourceName:'PATA 官网',posted:'2027 申请开放',req:[['地区','官网列明 Bangkok & Remote','good'],['时间','Q2（4–7月），通常 3 个月全职','good'],['能力','活动协调、行政支持、英文与跨文化协作','good'],['薪酬','远程津贴未写明','verify']],changes:['适合用会议、活动、材料组织和跨部门协调经历申请','在北京时间白天工作，无欧美远程岗位的昼夜颠倒问题','属于旅游行业活动运营，并非历史或法务核心方向']}
 ];
-const archivedIds=new Set(jobs.slice(0,76).map(j=>j.id));
+const archivedIds=new Set(jobs.slice(0,80).map(j=>j.id));
 const sourceReview={
  'aifod-remote':{date:'2026-12-08',kind:'机构官网职位页',note:'官网仍展示申请入口；中国大陆远程雇佣、津贴及资格仍需机构确认。'},
  'eucc-ipr':{date:'2026-12-08',kind:'商会官网职位页',note:'官网列明北京岗位、每周4–5天/4–6个月；需确认当前仍招及 Excel/CET-6 要求。'},
