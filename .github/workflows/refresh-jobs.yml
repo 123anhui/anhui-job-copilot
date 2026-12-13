@@ -40,7 +40,7 @@ jobs:
       - run: |
           mkdir -p _site/data
           cp index.html app.js advisor.js priority.js workbench.js styles.css .nojekyll _site/
-          cp -r assets _site/
+          if [ -d assets ]; then cp -r assets _site/; fi
           cp data/jobs.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:
