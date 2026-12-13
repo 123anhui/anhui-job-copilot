@@ -84,7 +84,7 @@ const jobs=[
 ,{id:'pata-ssr-intern-27',cat:['remote','policy','comms','eligible'],title:'Sustainability & Social Responsibility Internship 2027',company:'Pacific Asia Travel Association (PATA)',location:'全球远程 · Q1/Q2 2027 · 3 个月',score:'政策研究匹配 90%',source:'https://www.pata.org/internship',sourceName:'PATA 官网',posted:'2027 申请开放',req:[['地区','官网明确 Remote position only','good'],['职责','可持续旅游、CSR、桌面研究与数据收集','good'],['时间','Q1 或 Q2，全职 5 天/周','verify'],['薪酬','远程津贴未写明','verify']],changes:['适合从政策、企业责任和跨文化研究切入国际组织经验','全职时段固定，不能当作零散兼职','申请时应突出研究写作、英文和跨文化项目经历']}
 ,{id:'pata-events-intern-27',cat:['remote','events','ops','comms','eligible'],title:'Events Internship 2027',company:'Pacific Asia Travel Association (PATA)',location:'国外机构 · 中国可远程 · Q2 2027',score:'项目协调匹配 86%',source:'https://www.pata.org/internship',sourceName:'PATA 官网',posted:'2027 申请开放',req:[['地区','官网列明 Bangkok & Remote','good'],['时间','Q2（4–7月），通常 3 个月全职','good'],['能力','活动协调、行政支持、英文与跨文化协作','good'],['薪酬','远程津贴未写明','verify']],changes:['适合用会议、活动、材料组织和跨部门协调经历申请','在北京时间白天工作，无欧美远程岗位的昼夜颠倒问题','属于旅游行业活动运营，并非历史或法务核心方向']}
 ];
-const archivedIds=new Set(jobs.slice(0,80).map(j=>j.id));
+const archivedIds=new Set(["tf","sleek","sandpiper","millennium","hkpc-media","alix","point72","binance","hkpc-summer","emma","fgs-asia","lilly-policy","pinsent-china","wef-beijing","philips-ga","eucc-ipr","barclays-london","grab-pa","hetao-legal","ecoflow-legal","frad-claims","tencent-comms","ef-visa-translation","messe-media","amway-brand","tcl-translation","canton-fair-pool","hsbc-securities-2027","hktv-summer-2027","neuberger-hk-intern","aifod-remote","ai-policy-lab-extern","arcadia-ai-tracker","ieep-comms-remote","dynamo-ai","paul-hastings-hk-2027","karas-so-2027","imda-2027-policy","sprinto-compliance","hku-soc-ra-537959","hku-ai-agents-ra-536608","hku-education-ra-537290","hku-civil-student-ra-537344","hku-public-health-student-ra-537632","hkust-social-science-ra-11126","hkust-humanities-ia-193432","hkust-management-ra-196217","polyu-crime-trajectories-ra","polyu-humanities-podcast-pa","cuhk-law-ra-260001xo","cuhk-law-ra-260001wv","cityu-pia-ra-tracker","cityu-sbs-parttime-ra","cityu-media-ra","eduhk-ssps-ra2-2600999","polyu-ai-literacy-ra","polyu-digital-heritage-ra","polyu-english-ai-education-ra","polyu-english-assessment-ptra","brightbeam-social-media","brightbeam-general","xpeng-public-affairs-27","xpeng-pr-27","usmile-brand-27","xpeng-content-koc-27","sc-shenzhen-intern-27","sc-shenzhen-graduate-27","shuke-market-27","shuke-ops-27","root-lute-27","deloitte-cn-27","gac-27-general","undp-cn-comms-innovation","sanofi-sz-supply-intern","anker-eu-legal-ops-intern","sz-publishing-27","ugreen-overseas-legal-27","szmetro-legal-27","nansha-legal-intern-27","nansha-ops-intern-27"]);
 const sourceReview={
  'aifod-remote':{date:'2026-12-08',kind:'机构官网职位页',note:'官网仍展示申请入口；中国大陆远程雇佣、津贴及资格仍需机构确认。'},
  'eucc-ipr':{date:'2026-12-08',kind:'商会官网职位页',note:'官网列明北京岗位、每周4–5天/4–6个月；需确认当前仍招及 Excel/CET-6 要求。'},
@@ -93,7 +93,78 @@ const sourceReview={
 for(const j of jobs){if(sourceReview[j.id])j.review=sourceReview[j.id]}
 let selected=new Set(),approved=JSON.parse(localStorage.getItem('az-approved-v2')||'[]');
 if(!localStorage.getItem('az-remove-hkpc-v1')){approved=approved.filter(x=>x.id!=='hkpc-summer');localStorage.setItem('az-approved-v2',JSON.stringify(approved));localStorage.setItem('az-remove-hkpc-v1','1')}
-let applied=new Set([...archivedIds,...jobs.filter(j=>j.applied).map(j=>j.id),...JSON.parse(localStorage.getItem('az-applied-v1')||'[]')]);
+/* Personal application evidence is stored only on this browser. */
+(function(root){
+ const statuses=new Set(['applied','unapplied','pending','hold']);
+ const key='az-verified-application-v1';
+ const str=(x,max)=>typeof x==='string'&&x.trim().length>0&&x.trim().length<=max?x.trim():'';
+ const identity=(company,req)=>company.normalize('NFKC').toLowerCase().replace(/\s+/g,' ')+'|'+req.normalize('NFKC').toUpperCase().replace(/\s+/g,'');
+ function parse(payload){
+  if(!payload||payload.version!==1||!Array.isArray(payload.records)||payload.records.length>1000)throw Error('需要 version: 1 和 records（最多 1000 条）');
+  const byKey=new Map(),byId=new Map();
+  for(const item of payload.records){
+   if(!item||typeof item!=='object'||Array.isArray(item)||!statuses.has(item.status)||!str(item.company,200)||!str(item.title,300))throw Error('岗位、公司或状态不完整');
+   const company=item.company.trim(),title=item.title.trim(),req=str(item.req,120);
+   if(item.req&&!req)throw Error('岗位编号不合法');
+   if(!Array.isArray(item.ids)||item.ids.length>10)throw Error('ids 必须是站内精确岗位 ID 数组');
+   const ids=[...new Set(item.ids.map(x=>str(x,220)))];
+   if(ids.includes('')||(!ids.length&&!req))throw Error('至少需要精确岗位 ID 或岗位编号');
+   const status=item.status;
+   if((status==='applied'||status==='unapplied')&&item.confirmed!==true)throw Error('已申请或明确未申请必须手动确认');
+   const k=req?'req:'+identity(company,req):'id:'+ids[0],prior=byKey.get(k);
+   if(prior&&prior.status!==status)throw Error('同一岗位状态冲突；请先核实');
+   const record={company,title,req,ids:[...new Set([...(prior?.ids||[]),...ids])],status,confirmed:item.confirmed===true};
+   for(const id of record.ids){if(byId.has(id)&&byId.get(id)!==k)throw Error('同一站内 ID 对应多个岗位');byId.set(id,k)}
+   byKey.set(k,record);
+  }
+  return [...byKey.values()];
+ }
+ function load(storage){try{return parse(JSON.parse(storage.getItem(key)||'{"version":1,"records":[]}'))}catch{return []}}
+ function save(storage,records){storage.setItem(key,JSON.stringify({version:1,records:parse({version:1,records})}))}
+ function index(records){return new Map(records.flatMap(r=>r.ids.map(id=>[id,r])))}
+ function statusFor(records,id){return index(records).get(id)?.status||'pending'}
+ function groupMatches(status,filter){
+  if(filter==='applied'||filter==='unapplied')return status===filter;
+  if(filter==='pending')return status==='pending'||status==='hold';
+  return null;
+ }
+ root.ApplicationEvidence={parse,load,save,index,statusFor,groupMatches};
+ if(typeof module!=='undefined')module.exports=root.ApplicationEvidence;
+})(typeof window==='undefined'?globalThis:window);
+
+
+let verifiedApplicationRecords=ApplicationEvidence.load(localStorage),verifiedApplicationIndex=new Map(),duplicateApplicationIds=new Set();
+const applicationStatus=id=>verifiedApplicationIndex.get(id)?.status||'pending';
+const applicationLabel=status=>({applied:'已申请',unapplied:'明确未申请',pending:'申请状态待核',hold:'申请状态待核 · 暂不推荐'})[status];
+function verifiedStage(id,existing){
+ const advanced=['已投递','面试','录用','拒绝'];
+ if(applicationStatus(id)==='applied')return advanced.includes(existing)?existing:'已投递';
+ return existing&&!advanced.includes(existing)?existing:'候选';
+}
+function refreshVerifiedApplicationIndex(){
+ for(let i=jobs.length-1;i>=0;i--)if(jobs[i].privateStatusOnly)jobs.splice(i,1);
+ verifiedApplicationIndex=ApplicationEvidence.index(verifiedApplicationRecords);
+ duplicateApplicationIds=new Set();
+ for(const [i,r] of verifiedApplicationRecords.entries()){
+  const hits=r.ids.map(id=>jobs.find(j=>j.id===id)).filter(Boolean);
+  for(const j of hits.slice(1))duplicateApplicationIds.add(j.id);
+  if(!hits.length){
+   const id='private-record:'+i;
+   jobs.push({id,title:r.title,company:r.company,location:'仅此浏览器',source:'',sourceName:'私人申请状态',posted:r.req?'岗位编号 '+r.req:'未提供招聘原文',cat:[],req:[],changes:['用于申请状态核对，不代表仍在招聘。'],privateStatusOnly:true});
+   verifiedApplicationIndex.set(id,r);
+  }
+ }
+}
+function setVerifiedStatus(id,status){
+ const target=jobs.find(j=>j.id===id);
+ if(!target)return;
+ const r=verifiedApplicationIndex.get(id);
+ verifiedApplicationRecords=r?verifiedApplicationRecords.map(x=>x===r?{...x,status,confirmed:status!=='pending'}:x):[...verifiedApplicationRecords,{company:target.company,title:target.title,ids:[id],status,confirmed:status!=='pending'}];
+ ApplicationEvidence.save(localStorage,verifiedApplicationRecords);
+ refreshVerifiedApplicationIndex();
+}
+refreshVerifiedApplicationIndex();
+
 const el=id=>document.getElementById(id);
 let quick='all';
 const scoreOf=j=>j.calculatedScore??-1;
@@ -101,7 +172,18 @@ let page=1; const PAGE_SIZE=30;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=x=>{try{const u=new URL(x,location.href);return u.protocol==='https:'||(u.origin===location.origin&&u.protocol==='http:')?esc(u.href):'#'}catch{return '#'}};
 const permitOf=j=>j.req.find(r=>/工作许可|签证/.test(r[0]))||j.req.find(r=>r[2]==='bad'||r[2]==='verify')||['资格','基础条件未发现明显障碍','good'];
-const matchesQuick=(j,f)=>{if(f==='archived')return archivedIds.has(j.id);if(f==='closed')return j.cat.includes('closed')&&!archivedIds.has(j.id);if(f==='applied')return applied.has(j.id);if(j.cat.includes('closed')||j.state==='stale'||archivedIds.has(j.id))return false;if(f==='eligible')return j.cat.includes('eligible')&&!j.cat.includes('hk-academic');if(f==='all')return true;if(f==='personal')return !applied.has(j.id)&&Priority.priority(j)>=0;return j.cat.includes(f)||(f==='hongkong'&&/香港|九龙/.test(j.location)&&!j.cat.includes('hk-academic'))||(f==='visa'&&j.cat.includes('visa'))};
+const matchesQuick=(j,f)=>{
+ if(duplicateApplicationIds.has(j.id))return false;
+ if(f==='archived')return archivedIds.has(j.id);
+ if(f==='closed')return j.cat.includes('closed')&&!archivedIds.has(j.id);
+ const status=applicationStatus(j.id),group=ApplicationEvidence.groupMatches(status,f);
+ if(group!==null)return group;
+ if(status==='applied'||status==='hold'||j.privateStatusOnly||j.cat.includes('closed')||j.state==='stale'||archivedIds.has(j.id))return false;
+ if(f==='all')return true;
+ if(f==='eligible')return j.cat.includes('eligible')&&!j.cat.includes('hk-academic');
+ if(f==='personal')return Priority.priority(j)>=0;
+ return j.cat.includes(f)||(f==='hongkong'&&/香港|九龙/.test(j.location)&&!j.cat.includes('hk-academic'))||(f==='visa'&&j.cat.includes('visa'));
+};
 const matchesRisk=(j,r)=>{const states=j.req.map(x=>x[2]);if(r==='all')return true;if(r==='clear')return !states.includes('bad')&&!states.includes('verify');if(r==='visa')return j.cat.includes('visa');if(r==='verify')return states.includes('verify');return states.includes('bad')};
 function render(){
  const q=el('search').value.trim().toLowerCase(),field=el('fieldFilter').value,city=el('cityFilter').value,risk=el('riskFilter').value,sort=el('sort').value;
@@ -112,14 +194,21 @@ function render(){
  el('resultCount').textContent=shown.length;el('filterCount').textContent=[field,city,risk].filter(x=>x!=='all').length?'· '+[field,city,risk].filter(x=>x!=='all').length+' 项已选':'';
  el('resultHint').textContent=q?'正在搜索“'+el('search').value+'”':quick==='personal'?'优先显示与你的职业方向相符的机会（最多25条）；核验与匹配分分开，不代表已具备申请资格':'按真实简历证据匹配排序；未评分不代表不匹配';
  el('jobList').innerHTML=shown.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).map(j=>{
- const permit=permitOf(j),isApplied=applied.has(j.id),isArchived=archivedIds.has(j.id),score=j.calculatedScore==null?'待评分':'证据匹配 '+j.calculatedScore+'%';
- return '<article class="job '+(isApplied?'is-applied':'')+'"><div class="job-main"><input class="select" type="checkbox" aria-label="选择 '+esc(j.title)+'" data-id="'+esc(j.id)+'" '+(selected.has(j.id)?'checked':'')+'><div><div class="company">'+esc(j.company)+'</div><h2>'+esc(j.title)+'</h2><div class="meta">'+esc(j.location)+' · '+esc(j.sourceName)+' · '+esc(j.posted)+'</div><p class="reason">'+esc(j.review?j.review.date+' · '+j.review.kind+'：'+j.review.note:(j.state==='listed'?'ATS 收录 · 资格待确认：':'历史/导入记录 · 当前状态待复核：')+j.changes[0])+'</p><div class="tags">'+j.req.slice(0,3).map(r=>'<span class="tag '+r[2]+'">'+esc(r[0])+' · '+esc(r[1])+'</span>').join('')+'</div></div><div class="job-side">'+(isArchived?'<span class="applied-badge">已申请 · 已存档</span>':isApplied?'<span class="applied-badge">已申请</span>':'')+(!isArchived&&j.cat.includes('hk-academic')&&!j.cat.includes('closed')?'<span class="timing-badge">到岗时间不符</span>':'')+'<span class="score">'+score+'</span><span class="permit '+permit[2]+'">'+esc(permit[0])+'：'+esc(permit[1])+'</span></div></div><details class="job-details"><summary aria-label="展开 '+esc(j.title)+' 完整要求"></summary><div class="details-grid"><div class="pane"><h3>资格与风险</h3>'+j.req.map(r=>'<div class="req"><span>'+esc(r[0])+'</span><span class="status '+r[2]+'">'+esc(r[1])+'</span></div>').join('')+'<div class="actions"><a href="'+safeUrl(j.source)+'" target="_blank" rel="noopener">招聘原文</a>'+(j.pdf?'<a href="'+safeUrl(j.pdf)+'" target="_blank">原有岗位 PDF</a>':'')+'<button data-jd-id="'+esc(j.id)+'">定制此岗位</button><button class="application-toggle '+(isApplied?'done':'')+'" data-applied-id="'+esc(j.id)+'">'+(isApplied?'取消已申请标记':'标记为已申请')+'</button></div></div><div class="pane"><h3>'+(j.jd?'招聘正文':'历史记录（不是完整 JD）')+'</h3>'+(j.jd?'<pre>'+esc(j.jd)+'</pre>':'<ul class="bullets">'+j.changes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')+'<small>'+esc(j.state==='listed'?'ATS 公共岗位列表；资格仍需自行确认':j.state==='imported'?'用户导入；未核验':j.state==='stale'?'来源采集失败，状态可能过期':'原始网站历史人工记录；需复核')+'</small></div></div></details></article>';
+ const permit=permitOf(j),application=applicationStatus(j.id),isApplied=application==='applied',isArchived=archivedIds.has(j.id),score=j.calculatedScore==null?'待评分':'证据匹配 '+j.calculatedScore+'%';
+ return '<article class="job '+(isApplied?'is-applied':'')+'"><div class="job-main"><input class="select" type="checkbox" aria-label="选择 '+esc(j.title)+'" data-id="'+esc(j.id)+'" '+(selected.has(j.id)?'checked':'')+'><div><div class="company">'+esc(j.company)+'</div><h2>'+esc(j.title)+'</h2><div class="meta">'+esc(j.location)+' · '+esc(j.sourceName)+' · '+esc(j.posted)+'</div><p class="reason">'+esc(j.review?j.review.date+' · '+j.review.kind+'：'+j.review.note:(j.state==='listed'?'ATS 收录 · 资格待确认：':'历史/导入记录 · 当前状态待复核：')+j.changes[0])+'</p><div class="tags">'+j.req.slice(0,3).map(r=>'<span class="tag '+r[2]+'">'+esc(r[0])+' · '+esc(r[1])+'</span>').join('')+'</div></div><div class="job-side">'+('<span class="'+(isApplied?'applied-badge':'timing-badge')+'">'+applicationLabel(application)+(isArchived?' · 旧批次归档':'')+'</span>')+(!isArchived&&j.cat.includes('hk-academic')&&!j.cat.includes('closed')?'<span class="timing-badge">到岗时间不符</span>':'')+'<span class="score">'+score+'</span><span class="permit '+permit[2]+'">'+esc(permit[0])+'：'+esc(permit[1])+'</span></div></div><details class="job-details"><summary aria-label="展开 '+esc(j.title)+' 完整要求"></summary><div class="details-grid"><div class="pane"><h3>资格与风险</h3>'+j.req.map(r=>'<div class="req"><span>'+esc(r[0])+'</span><span class="status '+r[2]+'">'+esc(r[1])+'</span></div>').join('')+'<div class="actions">'+(j.source?'<a href="'+safeUrl(j.source)+'" target="_blank" rel="noopener">招聘原文</a>':'')+(j.pdf?'<a href="'+safeUrl(j.pdf)+'" target="_blank">原有岗位 PDF</a>':'')+'<button data-jd-id="'+esc(j.id)+'">定制此岗位</button><button class="application-toggle '+(isApplied?'done':'')+'" data-applied-id="'+esc(j.id)+'">'+(isApplied?'撤回已申请标记':'本人确认已申请')+'</button>'+(application==='unapplied'?'':'<button data-unapplied-id="'+esc(j.id)+'">本人确认未申请</button>')+'</div></div><div class="pane"><h3>'+(j.jd?'招聘正文':'历史记录（不是完整 JD）')+'</h3>'+(j.jd?'<pre>'+esc(j.jd)+'</pre>':'<ul class="bullets">'+j.changes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')+'<small>'+esc(j.state==='listed'?'ATS 公共岗位列表；资格仍需自行确认':j.state==='imported'?'用户导入；未核验':j.state==='stale'?'来源采集失败，状态可能过期':'原始网站历史人工记录；需复核')+'</small></div></div></details></article>';
  }).join('')||'<p class="empty">没有匹配结果。建议减少一个筛选条件。</p>';
  el('pager').innerHTML='<button class="secondary" id="prevPage" '+(page===1?'disabled':'')+'>上一页</button><span>第 '+page+' / '+pages+' 页 · 每页 '+PAGE_SIZE+' 条</span><button class="secondary" id="nextPage" '+(page===pages?'disabled':'')+'>下一页</button>';
  el('prevPage').onclick=()=>{page--;render();el('jobs').scrollIntoView()};el('nextPage').onclick=()=>{page++;render();el('jobs').scrollIntoView()};
  bindChecks();document.querySelectorAll('[data-jd-id]').forEach(b=>b.onclick=()=>window.openJobJD?.(b.dataset.jdId));
 }
-function bindChecks(){document.querySelectorAll('.select').forEach(x=>x.onchange=()=>{x.checked?selected.add(x.dataset.id):selected.delete(x.dataset.id);updateBatch()});document.querySelectorAll('[data-applied-id]').forEach(x=>x.onclick=()=>{const id=x.dataset.appliedId;applied.has(id)?applied.delete(id):applied.add(id);localStorage.setItem('az-applied-v1',JSON.stringify([...applied]));window.syncApplicationState?.(id,applied.has(id));render()})}
+function bindChecks(){
+ document.querySelectorAll('.select').forEach(x=>x.onchange=()=>{x.checked?selected.add(x.dataset.id):selected.delete(x.dataset.id);updateBatch()});
+ document.querySelectorAll('[data-applied-id],[data-unapplied-id]').forEach(x=>x.onclick=()=>{
+  const id=x.dataset.appliedId||x.dataset.unappliedId;
+  const status=x.dataset.unappliedId?'unapplied':applicationStatus(id)==='applied'?'pending':'applied';
+  setVerifiedStatus(id,status);window.syncApplicationState?.(id,status==='applied');render();
+ });
+}
 function updateBatch(){el('selectedCount').textContent=selected.size;el('approveBtn').disabled=!selected.size;el('selectedText').textContent=selected.size?`已选择 ${selected.size} 个岗位，可一次确认`:'选择岗位后可批量加入候选清单'}
 function renderLedger(){}
 document.querySelectorAll('.quick-filters button').forEach(b=>b.onclick=()=>{quick=b.dataset.filter;page=1;document.querySelectorAll('.quick-filters button').forEach(x=>x.classList.toggle('active',x===b));render()});
@@ -129,4 +218,17 @@ el('resetFilters').onclick=()=>{quick='all';document.querySelectorAll('.quick-fi
 el('approveBtn').onclick=()=>{el('confirmList').innerHTML=[...selected].map(id=>{let j=jobs.find(x=>x.id===id);return `<p><b>${esc(j.title)}</b><br><small>${esc(j.company)} · ${esc(j.location)}</small></p>`}).join('');el('modal').showModal()};
 el('confirm').onclick=e=>{e.preventDefault();approved=[...new Map([...approved,...[...selected].map(id=>jobs.find(x=>x.id===id))].map(x=>[x.id,x])).values()];localStorage.setItem('az-approved-v2',JSON.stringify(approved));selected.clear();el('modal').close();render();updateBatch();renderLedger()};
 el('reset').onclick=()=>{if(!confirm('确定清空候选清单？'))return;localStorage.removeItem('az-approved-v2');approved=[];selected.clear();render();updateBatch();renderLedger()};
+el('verifiedApplicationImport').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const message=el('verifiedApplicationMessage');
+ try{
+  if(file.size>1024*1024)throw Error('文件不得超过 1 MB');
+  const incoming=ApplicationEvidence.parse(JSON.parse(await file.text()));
+  const next=ApplicationEvidence.parse({version:1,records:[...verifiedApplicationRecords,...incoming]});
+  if(!confirm('导入 '+incoming.length+' 条已核对记录？将合并到当前浏览器，不覆盖冲突状态。'))return;
+  ApplicationEvidence.save(localStorage,next);verifiedApplicationRecords=next;refreshVerifiedApplicationIndex();selected.clear();render();updateBatch();renderLedger();
+  message.textContent='已导入 '+incoming.length+' 条记录，合并后共 '+next.length+' 条；仅保存在此浏览器。';
+ }catch(error){message.textContent='未导入：'+error.message;}
+ finally{e.target.value='';}
+};
 render();updateBatch();
